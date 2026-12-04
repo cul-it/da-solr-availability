@@ -376,8 +376,9 @@ public class ProcessAvailabilityQueue {
 
     WorksAndInventory.updateInventory( inventory, doc );
 
-    List<SolrInputDocument> thisDocsCallNumberDocs =
-        CallNumberBrowse.generateBrowseDocuments(classificationDB,doc, holdings);
+    List<SolrInputDocument> thisDocsCallNumberDocs = (active)?
+        CallNumberBrowse.generateBrowseDocuments(classificationDB,doc, holdings)
+        : new ArrayList<>();
 
     callnumSolrDocs.addAll( thisDocsCallNumberDocs );
     Set<String> allCallNumbers =
