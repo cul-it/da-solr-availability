@@ -41,12 +41,9 @@
   <!-- query time configurations -->
   <query>
     <maxBooleanClauses>1024</maxBooleanClauses>
-    <filterCache class="solr.FastLRUCache"
-        size="512" initialSize="512" autowarmCount="128"/>
-    <queryResultCache class="solr.LRUCache"
-        size="512" initialSize="512" autowarmCount="32"/>
-    <documentCache class="solr.LRUCache"
-        size="512" initialSize="512" autowarmCount="0"/>
+    <filterCache class="solr.CaffeineCache" size="4096" autowarmCount="32"/>
+    <queryResultCache class="solr.CaffeineCache" size="1024" autowarmCount="0"/>
+    <documentCache class="solr.CaffeineCache" size="4096"/>
     <enableLazyFieldLoading>true</enableLazyFieldLoading>
     <queryResultWindowSize>50</queryResultWindowSize>
     <queryResultMaxDocsCached>200</queryResultMaxDocsCached>
@@ -119,7 +116,7 @@
       <str name="fl">
         bibid, callnum_display, shelfloc, availability_json, cite_preescaped_display, lc_b,
         online, format, fulltitle_display, fulltitle_vern_display, classification_display,
-        oclc_id_display, isbn_display, no_google_img_b
+        oclc_id_display, isbn_display, no_google_img_b, language_iana_data
       </str>
       <str name="df">callnum_sort</str>
       <str name="sort">callnum_sort asc</str>
@@ -149,7 +146,7 @@
       <str name="fl">
         bibid, callnum_display, shelfloc, availability_json, cite_preescaped_display, lc_b,
         online, format, fulltitle_display, fulltitle_vern_display, classification_display,
-        oclc_id_display, isbn_display, no_google_img_b
+        oclc_id_display, isbn_display, no_google_img_b, language_iana_data
       </str>
       <str name="df">callnum_sort</str>
       <str name="sort">callnum_sort desc</str>

@@ -17,18 +17,24 @@ public class ReferenceData {
   // PUBLIC METHODS
 
   /*
-   * Retrieve the complete data set (up to 4000) items from OKAPI, and build a
+   * Retrieve the complete data set (up to 4000) items from Folio API, and build a
    * reference map to identify UUIDs based on key values. The UUIDs are assumed to
    * be the "id" field in the data set, and the provided key field is the field
    * that will be used to find the UUID values. This currently only works with top
    * level key fields, and those where the key field values are strings. If other
    * use cases arise, this can be expanded.
    */
-  public ReferenceData(OkapiClient okapi, String endPoint, String nameField) throws IOException, AuthenticationException {
-    String json = okapi.query(endPoint , null, 4000);
+  public ReferenceData(FolioClient folio, String endPoint, String nameField) throws IOException, AuthenticationException {
+    this(folio, endPoint, nameField, null);
+  }
+
+  public ReferenceData(FolioClient folio, String endPoint, String nameField, String additionalField)
+      throws IOException, AuthenticationException {
+    String json = folio.query(endPoint , null, 4000);
     Map<String, Object> rawData = mapper.readValue(json, Map.class);
     Map<String, String> processedByName = new HashMap<>();
     Map<String, String> processedByUuid = new HashMap<>();
+    Map<String,Map<String,String>> entriesByUuid = new HashMap<>();
     for (String mainKey : rawData.keySet()) {
 
       if (mainKey.equals("totalRecords"))
@@ -44,18 +50,18 @@ public class ReferenceData {
         String id = (String) entry.get("id");
         processedByName.put( (name).toLowerCase(), id);
         processedByUuid.put(id, name);
+        Map<String,String> entryHash = new HashMap<>();
+        entryHash.put("id", id);
+        entryHash.put(nameField, name);
+        if (additionalField != null)
+          entryHash.put(additionalField, (String) entry.get(additionalField));
+        entriesByUuid.put(id, entryHash);
       }
     }
 
     this.dataByName = processedByName;
     this.dataByUuid = processedByUuid;
-    this.entriesByUuid = new HashMap<>();
-    for ( Entry<String,String> e : this.dataByUuid.entrySet() ) {
-      Map<String,String> entry = new HashMap<>();
-      entry.put("id", e.getKey());
-      entry.put(nameField, e.getValue());
-      this.entriesByUuid.put(e.getKey(), entry);
-    }
+    this.entriesByUuid = entriesByUuid;
   }
 
   /*

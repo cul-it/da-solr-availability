@@ -27,7 +27,7 @@ import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-public class OkapiClient {
+public class FolioClient {
 
   private final String name;
   private final String url;
@@ -40,7 +40,7 @@ public class OkapiClient {
   private Instant refreshExpires = null;
 
   
-  protected OkapiClient() {
+  protected FolioClient() {
     this.name = "BOGUS_FOLIO";
     this.url = "BOGUS_URL";
     this.username = "BOGUS_USER";
@@ -48,12 +48,12 @@ public class OkapiClient {
     this.tenant = "BOGUS_TENANT";
   }
 
-  public OkapiClient(Properties prop, String identifier) throws IOException, AuthenticationException {
+  public FolioClient(Properties prop, String identifier) throws IOException, AuthenticationException {
     this.name = identifier;
-    this.url = prop.getProperty("okapiUrl"+identifier);
-    this.tenant = prop.getProperty("okapiTenant"+identifier);
-    this.username = prop.getProperty("okapiUser"+identifier);
-    this.password = prop.getProperty("okapiPass"+identifier);
+    this.url = prop.getProperty("folioUrl"+identifier);
+    this.tenant = prop.getProperty("folioTenant"+identifier);
+    this.username = prop.getProperty("folioUser"+identifier);
+    this.password = prop.getProperty("folioPass"+identifier);
     HttpURLConnection c = this.post("/authn/login-with-expiry",String.format(
         "{\"username\":\"%s\",\"password\":\"%s\"}",this.username,this.password));
     if (201 != c.getResponseCode())
@@ -109,16 +109,22 @@ public class OkapiClient {
   private static final DateTimeFormatter isoDT = DateTimeFormatter.ISO_DATE_TIME.withZone(ZoneId.of("Z"));
 
   public HttpURLConnection post(final String endPoint, final String json) throws IOException {
-    return post(endPoint,json,null);
+    return post(endPoint,json,null,null);
   }
 
-  public HttpURLConnection post(final String endPoint, final String json, Map<String,String> headers) throws IOException {
+  public HttpURLConnection post(
+      final String endPoint, final String json, Map<String,String> headers) throws IOException {
+    return post(endPoint,json,headers,null);
+  }
 
+  public HttpURLConnection post(
+      final String endPoint, final String json, Map<String,String> headers, String contentType) throws IOException {
     System.out.println("About to post " + endPoint);
 
     final URL fullPath = new URL(this.url + endPoint);
     final HttpURLConnection c = (HttpURLConnection) fullPath.openConnection();
-    c.setRequestProperty("Content-Type", "application/json;charset=utf-8");
+    if (contentType != null) c.setRequestProperty("Content-Type", contentType);
+    else                     c.setRequestProperty("Content-Type", "application/json;charset=utf-8");
     c.setRequestProperty("X-Okapi-Tenant", this.tenant);
     if (this.accessToken != null)
       c.setRequestProperty("X-Okapi-Token", this.accessToken);
@@ -135,6 +141,13 @@ public class OkapiClient {
 
     return c;
   }
+
+  public String postToString(final String endPoint, final String json, Map<String,String> headers, final String contentType) throws IOException {
+    HttpURLConnection c = post(endPoint, json, headers, contentType);
+    return convertStreamToString(c.getInputStream());
+}
+
+
 
   public String put(final String endPoint, final Map<String, Object> object) throws IOException, AuthenticationException {
     return put(endPoint, (String) object.get("id"), mapper.writeValueAsString(object));
@@ -349,13 +362,18 @@ public class OkapiClient {
   protected static ObjectMapper mapper = new ObjectMapper();
 
 
-  public void printLoginStatus(OkapiClient folio) {
+  public void printLoginStatus() {
     Instant now = Instant.now();
     System.out.format("%s:%s; ACCESS: %s; REFRESH: %s\n",
         this.name,this.username,
         humanReadableTimespan(now.until(accessExpires,ChronoUnit.SECONDS)),
         humanReadableTimespan(now.until(refreshExpires,ChronoUnit.SECONDS)));
   }
+
+  public long getRemainingAuthSeconds() {
+    Instant now = Instant.now();
+    return now.until(accessExpires,ChronoUnit.SECONDS);
+}
 
   private String humanReadableTimespan(long seconds) {
     int minuteLen = 60, hourLen = 3600, dayLen = 86_400;
