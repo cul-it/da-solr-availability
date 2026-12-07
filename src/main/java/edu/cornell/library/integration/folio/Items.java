@@ -12,7 +12,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.TreeSet;
 
 import javax.naming.AuthenticationException;
@@ -59,7 +58,7 @@ public class Items {
           "  FROM itemFolio i LEFT JOIN itemSequence s ON i.hrid = s.hrid" +
           " WHERE i.holdingHrid = ?");
         PreparedStatement requestsByItem = inventory.prepareStatement(
-            "SELECT content FROM requestFolio where itemHRid = ?")) {
+            "SELECT content FROM requestFolio where itemHrid = ?")) {
     for (String holdingId : holdings.getUuids()) {
       Holding h = holdings.get(holdingId);
       if (h.online != null && h.online) continue;
