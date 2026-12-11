@@ -54,8 +54,8 @@ public class DataExport {
 
 		// WAIT FOR DONE
 		List<Map<String,String>> exportedFiles = null;
-		while ( exportedFiles == null ) {
-			Thread.sleep(500);
+		for (int i = 0; i < 360 && exportedFiles == null; i++) { // approx 30 minute limit
+			Thread.sleep(5_000);
 			List<Map<String, Object>> executions =
 					folio.queryAsList("/data-export/job-executions", String.format("id==%s", jobExecutionId),2);
 			if (executions.size() != 1) {
