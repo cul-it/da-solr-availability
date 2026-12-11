@@ -131,7 +131,8 @@ public class FolioClient {
     if (headers != null)
       for (String headerName : headers.keySet())
         c.setRequestProperty(headerName, headers.get(headerName));
-
+    c.setConnectTimeout(10_000); // 10 seconds
+    c.setReadTimeout(60_000); // 60 seconds
     c.setRequestMethod("POST");
     c.setDoOutput(true);
     c.setDoInput(true);
@@ -172,39 +173,6 @@ public class FolioClient {
       while ((line = br.readLine()) != null) {
         sb.append(line + "\n");
       }
-    }
-    return sb.toString();
-  }
-
-  public String delete(final String endPoint, final String uuid) throws IOException, AuthenticationException {
-    final StringBuilder sb = delete(endPoint, uuid, new StringBuilder());
-    return sb.toString();
-  }
-
-  public String deleteAll(final String endPoint, final boolean verbose) throws IOException, AuthenticationException {
-
-    return deleteAll(endPoint, null, verbose);
-  }
-
-  public String deleteAll(final String endPoint, final String notDeletedQuery, final boolean verbose) throws IOException, AuthenticationException {
-
-    confirmTokensCurrent();
-    final StringBuilder sb = new StringBuilder();
-
-    Map<String, Map<String, Object>> existing = queryAsMap(endPoint, notDeletedQuery, null);
-
-    while (!existing.isEmpty()) {
-      final String output = existing.keySet().parallelStream().map(uuid -> {
-        try {
-          return String.format("Deleting %s/%s %s\n", endPoint, uuid, delete(endPoint, uuid));
-        } catch (final Exception e) {
-          return e.getMessage();
-        }
-      }).collect(Collectors.joining("\n"));
-      if (verbose)
-        System.out.println(output);
-      existing = queryAsMap(endPoint, notDeletedQuery, null);
-
     }
     return sb.toString();
   }
@@ -332,6 +300,8 @@ public class FolioClient {
     c.setRequestProperty("Content-Type", "application/json;charset=utf-8");
     c.setRequestProperty("X-Okapi-Tenant", this.tenant);
     c.setRequestProperty("X-Okapi-Token", this.accessToken);
+    c.setConnectTimeout(10_000); // 10 seconds
+    c.setReadTimeout(30_000); // 30 seconds
     return c;
 
   }

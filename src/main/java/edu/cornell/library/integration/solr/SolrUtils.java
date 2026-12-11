@@ -3,6 +3,7 @@ package edu.cornell.library.integration.solr;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrQuery;
@@ -19,7 +20,10 @@ public class SolrUtils {
 
     return new Http2SolrClient
         .Builder(prop.getProperty("solrUrl")+"/"+prop.getProperty(corePropName))
-        .withBasicAuthCredentials(prop.getProperty("solrUser"),prop.getProperty("solrPassword")).build();
+        .withBasicAuthCredentials(prop.getProperty("solrUser"),prop.getProperty("solrPassword"))
+        .withConnectionTimeout(60, TimeUnit.SECONDS)
+        .withRequestTimeout(3, TimeUnit.MINUTES)
+        .build();
     }
 
 

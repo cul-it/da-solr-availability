@@ -1,5 +1,7 @@
 package edu.cornell.library.integration.folio;
 
+import static edu.cornell.library.integration.availability.AvailabilityUtils.setGlobalQueryTimeLimitOnOpenConnection;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -55,6 +57,7 @@ public class MonitorFolioChanges {
             ("DELETE FROM userChanges WHERE date < SUBDATE( NOW(), INTERVAL 3 MINUTE )");
         PreparedStatement getUserChangeTotals = inventory.prepareStatement
             ("SELECT id, COUNT(*) FROM userChanges GROUP BY 1")) {
+      setGlobalQueryTimeLimitOnOpenConnection(inventory, 600); // 10 minutes
 
       FolioClient folio = new FolioClient( prop, "Folio" );
 
