@@ -128,6 +128,9 @@ public class PODExporter {
     final URL fullPath = new URL(this.podUrl);
     final HttpURLConnection c = (HttpURLConnection) fullPath.openConnection();
     c.setRequestMethod("POST");
+    c.setConnectTimeout(10_000); // 10 seconds
+    c.setReadTimeout(60_000); // 60 seconds
+
     c.setDoOutput(true);
     c.setDoInput(true);
 //    c.setRequestProperty("User-Agent", "curl/7.29.0");
