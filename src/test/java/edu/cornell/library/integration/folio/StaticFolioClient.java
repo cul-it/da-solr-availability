@@ -18,16 +18,6 @@ public class StaticFolioClient extends FolioClient {
   }
 
   @Override
-  public String delete(final String endPoint, final String uuid) throws IOException {
-    return "";
-  }
-
-  @Override
-  public String deleteAll(final String endPoint, final String notDeletedQuery, final boolean verbose) throws IOException {
-    return "";
-  }
-
-  @Override
   public String getRecord(final String endPoint, final String uuid) throws IOException {
     return TestUtil.loadResourceFile("getRecord" + File.separator + uuid);
   }
