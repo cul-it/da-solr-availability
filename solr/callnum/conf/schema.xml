@@ -46,6 +46,7 @@
     <field name="oclc_id_display"        type="string" docValues="false" indexed="false"  stored="true"  multiValued="true"/>
     <field name="isbn_display"           type="string" docValues="false" indexed="false"  stored="true"  multiValued="true"/>
     <field name="no_google_img_b"        type="boolean" docValues="true" indexed="false"  stored="true"  multiValued="false"/>
+    <field name="language_iana_data"     type="string" docValues="false"  indexed="true"  stored="true"  multiValued="true" />
 
 
     <!-- Fields duplicated from Blacklight index, filtered to particular holdings -->

@@ -56,6 +56,7 @@ import edu.cornell.library.integration.folio.ServicePoints;
 import edu.cornell.library.integration.solr.SolrQueries;
 import edu.cornell.library.integration.solr.SolrUtils;
 
+import static edu.cornell.library.integration.availability.AvailabilityUtils.setGlobalQueryTimeLimitOnOpenConnection;
 
 public class ProcessAvailabilityQueue {
 
@@ -102,6 +103,7 @@ public class ProcessAvailabilityQueue {
         Http2SolrClient solr = SolrUtils.getSolrClient(prop, "blacklightSolrCore");
         Http2SolrClient callNumberSolr = SolrUtils.getSolrClient(prop, "callnumSolrCore");
         ) {
+      setGlobalQueryTimeLimitOnOpenConnection(inventoryDB, 600);  // 10 minutes
 
       FolioClient folio = new FolioClient(prop,"Folio");
       Locations locations = new Locations(folio);
@@ -376,8 +378,9 @@ public class ProcessAvailabilityQueue {
 
     WorksAndInventory.updateInventory( inventory, doc );
 
-    List<SolrInputDocument> thisDocsCallNumberDocs =
-        CallNumberBrowse.generateBrowseDocuments(classificationDB,doc, holdings);
+    List<SolrInputDocument> thisDocsCallNumberDocs = (active)?
+        CallNumberBrowse.generateBrowseDocuments(classificationDB,doc, holdings)
+        : new ArrayList<>();
 
     callnumSolrDocs.addAll( thisDocsCallNumberDocs );
     Set<String> allCallNumbers =

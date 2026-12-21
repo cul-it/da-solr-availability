@@ -33,7 +33,8 @@ class CallNumberBrowse {
       "pub_date_display",
       "isbn_display",
       "oclc_id_display",
-      "no_google_img_b") ;
+      "no_google_img_b",
+      "language_iana_data") ;
 
   private static final String lcCallNumberField = "lc_bib_display";
   private static final String urlField = "url_access_json";

@@ -2,7 +2,6 @@ package edu.cornell.library.integration.availability;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
@@ -17,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.impl.Http2SolrClient;
@@ -87,10 +87,16 @@ public class DeleteFromSolr {
         Statement stmt = inventoryDB.createStatement();
         Http2SolrClient solr = new Http2SolrClient
             .Builder(prop.getProperty("solrUrl")+"/"+prop.getProperty("blacklightSolrCore"))
-            .withBasicAuthCredentials(prop.getProperty("solrUser"),prop.getProperty("solrPassword")).build();
+            .withBasicAuthCredentials(prop.getProperty("solrUser"),prop.getProperty("solrPassword"))
+            .withConnectionTimeout(60, TimeUnit.SECONDS)
+            .withRequestTimeout(3, TimeUnit.MINUTES)
+            .build();
         Http2SolrClient callNumberSolr = new Http2SolrClient
             .Builder(prop.getProperty("solrUrl")+"/"+prop.getProperty("callnumSolrCore"))
-            .withBasicAuthCredentials(prop.getProperty("solrUser"),prop.getProperty("solrPassword")).build();
+            .withBasicAuthCredentials(prop.getProperty("solrUser"),prop.getProperty("solrPassword"))
+            .withConnectionTimeout(60, TimeUnit.SECONDS)
+            .withRequestTimeout(3, TimeUnit.MINUTES)
+            .build();
         ) {
 
       int countFound = 0;
